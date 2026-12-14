@@ -11,12 +11,15 @@ from sqlalchemy import inspect, text
 from app.config import settings
 from app.database import engine
 
+
+from app.sql_guard import run_sql
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 client = OpenAI(
     api_key=os.getenv("XAI_API_KEY"),
-    base_url="https://api.x.ai/v1"
+    base_url="https://api.groq.com/openai/v1"
 )
 
 def build_schema_text() -> str:
@@ -63,7 +66,7 @@ def run_sql(sql: str) -> list[dict]:
 
 
     # this can do problem verryyy risky
-    PROMPT = """You turn questions into MySQL queries for this schema:
+PROMPT = """You turn questions into MySQL queries for this schema:
 {schema}
 
 Reply with JSON only:
@@ -90,7 +93,7 @@ def analyze(history: list, user_message: str) -> dict:
     ]
     try:
         response = client.chat.completions.create(
-            model=settings.OPENAI_MODEL,
+            model=settings.XAI_MODEL,
             response_format={"type": "json_object"},
             messages=messages,
         )
