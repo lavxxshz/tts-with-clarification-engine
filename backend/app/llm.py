@@ -70,11 +70,17 @@ PROMPT = """You turn questions into MySQL queries for this schema:
 {schema}
 
 Reply with JSON only:
-{{"status": "sql" or "clarify", "intent": "...", "question": "...", "options": [], "sql": "..."}}
+{{"status": "sql" or "clarify" or "reject", "intent": "...", "question": "...", "options": [], "sql": "..."}}
 
-Use "clarify" only if different meanings would give different results,
-for example "top customers" (by spend or by number of orders?).
-Otherwise use "sql" with one SELECT statement.
+Rules:
+- If the request would add, change or delete data or tables, use "reject". Do not ask a question about it.
+- Use "clarify" if different meanings would give different results.
+  "top" or "best" without a measure is unclear. "recent" without a time period is unclear.
+- For "clarify", "question" must be a new question you ask the user, never a copy of
+  their request, for example "How far back should I look?". Give 2 to 4 options.
+- For spend, sales or revenue, sum payments.amount where payment_status = 'Completed',
+  and do not join order_items for that total.
+- Otherwise use "sql" with one SELECT statement.
 """
 
 
@@ -101,6 +107,9 @@ def analyze(history: list, user_message: str) -> dict:
     except (OpenAIError, json.JSONDecodeError) as exc:
         logger.error("LLM call failed: %s", exc)
         raise ValueError("The AI service failed") from exc
+
+    if data.get("status") == "reject":
+        raise ValueError("This assistant can only read data.")
 
     if data.get("status") == "sql":
         data["sql"] = check_select(data.get("sql", ""))
