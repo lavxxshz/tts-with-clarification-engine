@@ -141,6 +141,13 @@ Screenshots are in `docs/screenshots/`.
 - The LLM provider configuration is being aligned with the API key in use.
 - Hosted deployment requires database variables and the LLM key to be set on the backend service.
 
+## Technology decisions
+
+- **MySQL instead of PostgreSQL:** The schema and seed data were already designed for MySQL, so we kept it rather than rewriting for PostgreSQL.
+- **Docker for local MySQL:** The locally installed MySQL would not start because of a file lock. Docker gave a fresh MySQL 8 instance without touching the broken install.
+- **Railway for backend and database:** Railway runs FastAPI and MySQL in one project, so service references like `${{MySQL.MYSQLHOST}}` connect them.
+- **Vercel for the frontend:** Static Vite builds deploy quickly. The Vercel CLI deployed directly from the local folder when the GitHub import failed.
+
 ## Challenges and how we solved them
 
 | Problem | Cause | Solution |
