@@ -24,9 +24,14 @@ def ask(body: QuestionIn):
     except SQLAlchemyError as exc:
         logger.error("SQL execution failed: %s", exc)
         raise HTTPException(status_code=400, detail="Generated SQL could not run")
+    except Exception as exc:
+        logger.exception("Unexpected error in /query")
+        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}")
     return {
         "question": body.question,
         "intent": plan["intent"],
         "sql": plan["sql"],
         "rows": rows,
     }
+
+    
