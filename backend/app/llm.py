@@ -84,7 +84,9 @@ Rules:
 """
 
 
-def check_select(sql: str) -> str:
+def check_select(sql: str | None) -> str:
+    if not sql or not isinstance(sql, str):
+        raise ValueError("The AI did not return a SQL statement")
     sql = sql.strip().rstrip(";")
     if not re.match(r"^select\b", sql, re.IGNORECASE) or ";" in sql:
         raise ValueError("Only a single SELECT statement is allowed")
